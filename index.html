@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>El Destello de Astrum - Historieta Interactiva</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Comic Sans MS', 'Segoe UI', sans-serif;
+        }
+
+        body {
+            background: #0d0914;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            color: #ffffff;
+            overflow-x: hidden;
+        }
+
+        h1 {
+            margin-bottom: 15px;
+            font-size: 2rem;
+            color: #ffcc66;
+            text-shadow: 0 0 10px rgba(255, 204, 102, 0.4);
+            text-align: center;
+        }
+
+        /* Contenedor del Cómic */
+        .comic-container {
+            position: relative;
+            width: 90%;
+            max-width: 500px;
+            height: 600px;
+            background: #141026;
+            border: 4px solid #ffcc66;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.8);
+            overflow: hidden;
+        }
+
+        /* Páginas */
+        .page {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.5s ease-in-out;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .page.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        /* Viñeta / Imagen CSS */
+        .art-panel {
+            flex: 1;
+            position: relative;
+            overflow: hidden;
+            background: linear-gradient(to bottom, #050515, #1a153a);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* Caja de Texto / Narración */
+        .narration-box {
+            background: #fffdf2;
+            color: #2b2515;
+            padding: 20px;
+            font-size: 1.15rem;
+            line-height: 1.6;
+            border-top: 4px solid #ffcc66;
+            min-height: 140px;
+            position: relative;
+        }
+
+        .page-number {
+            position: absolute;
+            top: 5px;
+            right: 15px;
+            font-size: 0.85rem;
+            color: #9c8a6c;
+            font-weight: bold;
+        }
+
+        /* Controles de Navegación */
+        .controls {
+            display: flex;
+            gap: 20px;
+            margin-top: 20px;
+            margin-bottom: 20px;
+        }
+
+        button {
+            background: #ffcc66;
+            color: #2b2515;
+            border: none;
+            padding: 12px 30px;
+            font-size: 1rem;
+            font-weight: bold;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 10px rgba(255, 204, 102, 0.2);
+        }
+
+        button:hover {
+            background: #ffe099;
+            transform: scale(1.05);
+        }
+
+        button:disabled {
+            background: #3a3447;
+            color: #141026;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        /* --- ARTE CSS DE LA HISTORIA --- */
+        
+        /* El Pequeño Personaje (Astrum) */
+        .astrum {
+            position: absolute;
+            width: 80px;
+            height: 100px;
+            bottom: 40px;
+            left: calc(50% - 40px);
+            transition: all 0.5s ease;
+        }
+        .astrum-head {
+            width: 52px;
+            height: 42px;
+            background: #f0ede6;
+            border-radius: 12px;
+            margin: 0 auto;
+            position: relative;
+            border: 3px solid #2b2515;
+        }
+        .astrum-eye {
+            position: absolute;
+            top: 12px;
+            width: 14px;
+            height: 14px;
+            background: #4de6ff;
+            border-radius: 50%;
+            box-shadow: 0 0 8px #4de6ff;
+        }
+        .astrum-eye.left { left: 7px; }
+        .astrum-eye.right { right: 7px; }
+        .astrum-body {
+            width: 64px;
+            height: 52px;
+            background: #d1cbd4;
+            border-radius: 14px;
+            margin: 2px auto 0;
+            border: 3px solid #2b2515;
+            position: relative;
+        }
+        .astrum-heart {
+            position: absolute;
+            top: 14px;
+            left: 21px;
+            width: 16px;
+            height: 16px;
+            background: #ff4d79;
+            transform: rotate(45deg);
+        }
+        .astrum-heart::before, .astrum-heart::after {
+            content: '';
+            position: absolute;
+            width: 16px;
+            height: 16px;
+            background: #ff4d79;
+            border-radius: 50%;
+        }
+        .astrum-heart::before { left: -8px; }
+        .astrum-heart::after { top: -8px; }
+
+        /* Elementos mágicos del paisaje */
+        .star {
+            position: absolute;
+            background: #fff;
+            border-radius: 50%;
+            animation: pulse 2s infinite alternate;
+        }
+        @keyframes pulse {
+            0% { transform: scale(0.7); opacity: 0.4; }
+            100% { transform: scale(1.3); opacity: 1; }
+        }
+
+        .big-star {
+            position: absolute;
+            width: 45px;
+            height: 45px;
+            background: #ffd633;
+            clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+            box-shadow: 0 0 25px #ffd633;
+        }
+
+        .mountain {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            height: 130px;
+            background: #251e3d;
+            clip-path: polygon(0% 100%, 35% 25%, 65% 75%, 85% 35%, 100% 100%);
+        }
+
+        .tree {
+            position: absolute;
+            bottom: 0;
+            width: 45px;
+            height: 75px;
+            background: #204031;
+            clip-path: polygon(50% 0%, 0% 85%, 35% 85%, 35% 100%, 65% 100%, 65% 85%, 100% 85%);
+        }
+
+        .rocket {
+            position: absolute;
+            width: 55px;
+            height: 95px;
+            background: #ff5252;
+            border: 3px solid #2b2515;
+            border-radius: 50% 50% 15% 15%;
+            top: 20%;
+            left: 45%;
+        }
+        .rocket-window {
+            width: 22px;
+            height: 22px;
+            background: #e6ffff;
+            border: 3px solid #2b2515;
+            border-radius: 50%;
+            margin: 18px auto;
+        }
+        .fire {
+            position: absolute;
+            bottom: -22px;
+            left: 15px;
+            width: 20px;
+            height: 20px;
+            background: #ff9433;
+            border-radius: 50% 0 50% 50%;
+            transform: rotate(-45deg);
+            animation: flicker 0.1s infinite alternate;
+        }
+        @keyframes flicker {
+            0% { transform: rotate(-45deg) scale(0.9); }
+            100% { transform: rotate(-45deg) scale(1.1); }
+        }
+
+        .broken {
+            transform: rotate(20deg);
+        }
+        .broken .astrum-eye {
+            background: #736d77;
+            box-shadow: none;
+        }
+        
+    </style>
+</head>
+<body>
+
+    <h1>El Destello de Astrum</h1>
+
+    <div class="comic-container">
+        
+        <!-- PÁGINA 1 -->
+        <div class="page active" id="p1">
+            <div class="art-panel">
+                <div class="star" style="top:15%; left:15%; width:3px; height:3px;"></div>
+                <div class="star" style="top:35%; left:75%; width:4px; height:4px;"></div>
+                <div class="mountain"></div>
+                <div class="astrum">
+                    <div class="astrum-head"><div class="astrum-eye left"></div><div class="astrum-eye right"></div></div>
+                    <div class="astrum-body"></div>
+                </div>
+            </div>
+            <div class="narration-box">
+                <span class="page-number">1 / 10</span>
+                En un rinconcito del universo, vivía un pequeño ser de metal llamado <strong>Astrum</strong>. Se pasaba las tardes sentado en la hierba azul, mirando hacia el cielo.
+            </div>
+        </div>
+
+        <!-- PÁGINA 2 -->
+        <div class="page" id="p2">
+            <div class="art-panel">
+                <div class="mountain"></div>
+                <div class="big-star" style="top: 15%; right: 25%;"></div>
+                <div class="astrum" style="transform: scale(1.1); bottom: 45px;">
+                    <div class="astrum-head" style="transform: translateY(-4px);"><div class="astrum-eye left"></div><div class="astrum-eye right"></div></div>
+                    <div class="astrum-body"><div class="astrum-heart"></div></div>
+                </div>
+            </div>
+            <div class="narration-box">
+                <span class="page-number">2 / 10</span>
+                Entre todas las luces del firmamento, había una <strong>Estrella Dorada</strong> que parpadeaba con dulzura. Cada vez que la miraba, Astrum sentía un calorcito precioso en su pecho.
+            </div>
+        </div>
+
+        <!-- PÁGINA 3 -->
+        <div class="page" id="p3">
+            <div class="art-panel">
+                <div class="mountain"></div>
+                <div class="tree" style="left: 15%;"></div>
+                <div class="tree" style="right: 20%; transform: scale(0.9);"></div>
+                <div class="astrum" style="left: 35%; transform: rotate(-10deg);">
+                    <div class="astrum-head"><div class="astrum-eye left"></div><div class="astrum-eye right"></div></div>
+                    <div class="astrum-body"></div>
+                </div>
+            </div>
+            <div class="narration-box">
+                <span class="page-number">3 / 10</span>
+                "¡Ojalá pudiera abrazarte!", suspiraba el pequeño. Pero él no tenía alas para volar, solo dos patitas cansadas que hacían un tierno sonido al caminar.
+            </div>
+        </div>
+
+        <!-- PÁGINA 4 -->
+        <div class="page" id="p4">
+            <div class="art-panel">
+                <div class="rocket" style="transform: scale(0.9); top: 30%;">
+                    <div class="rocket-window"></div>
+                </div>
+                <div class="astrum" style="transform: scale(0.8); bottom: 15px; left: 15%;">
+                    <div class="astrum-head"><div class="astrum-eye left"></div><div class="astrum-eye right"></div></div>
+                    <div class="astrum-body"></div>
+                </div>
+            </div>
+            <div class="narration-box">
+                <span class="page-number">4 / 10</span>
+                Con mucha paciencia, Astrum juntó cajitas de metal, tuercas brillantes y viejos juguetes que otros habían olvidado. Así, comenzó a construir un columpio volador.
+            </div>
+        </div>
+
+        <!-- PÁGINA 5 -->
+        <div class="page" id="p5">
+            <div class="art-panel">
+                <div class="rocket" style="top: 35%;">
+                    <div class="rocket-window"></div>
+                </div>
+                <div class="astrum" style="bottom: 110px;">
+                    <div class="astrum-head"><div class="astrum-eye left"></div><div class="astrum-eye right"></div></div>
+                    <div class="astrum-body"></div>
+                </div>
+            </div>
+            <div class="narration-box">
+                <span class="page-number">5 / 10</span>
+                Cuando todo estuvo listo, se acomodó bien, cerró los ojos con fuerza y su pequeña nave despegó con un alegre cosquilleo hacia las nubes.
+            </div>
+        </div>
+
+        <!-- PÁGINA 6 -->
+        <div class="page" id="p6">
+            <div class="art-panel">
+                <div class="star" style="top:25%; left:25%; width:4px; height:4px;"></div>
+                <div class="star" style="top:55%; left:70%; width:6px; height:6px;"></div>
+                <div class="rocket" style="top: 15%; left: 35%; transform: rotate(25deg) scale(0.85);">
+                    <div class="rocket-window"></div>
+                    <div class="fire"></div>
+                </div>
+            </div>
+            <div class="narration-box">
+                <span class="page-number">6 / 10</span>
+                Pronto, Astrum dejó atrás su casa. El cielo se volvió de un color violeta oscuro, lleno de polvito mágico y luces que bailaban a su alrededor. ¡Estaba flotando!
+            </div>
+        </div>
+
+        <!-- PÁGINA 7 -->
+        <div class="page" id="p7">
+            <div class="art-panel">
+                <div class="rocket" style="top: 35%; left: 25%; transform: rotate(120deg); background: #cc3f3f;">
+                    <div class="rocket-window"></div>
+                </div>
+                <div class="star" style="top:65%; left:45%; width:20px; height:20px; background: #ff4d4d; border-radius:50%; box-shadow: 0 0 10px red;"></div>
+            </div>
+            <div class="narration-box">
+                <span class="page-number">7 / 10</span>
+                De repente, una traviesa piedra espacial rebotó contra su navecita. El columpio volador empezó a tambalearse y a perder el rumbo por el fuerte empujón.
+            </div>
+        </div>
+
+        <!-- PÁGINA 8 -->
+        <div class="page" id="p8">
+            <div class="art-panel">
+                <div class="mountain" style="height: 160px; background: #302222;"></div>
+                <div class="astrum broken" style="bottom: 15px; left: 42%;">
+                    <div class="astrum-head"><div class="astrum-eye left"></div><div class="astrum-eye right"></div></div>
+                    <div class="astrum-body"></div>
+                </div>
+            </div>
+            <div class="narration-box">
+                <span class="page-number">8 / 10</span>
+                Astrum cayó suavemente sobre un suelo desconocido. Su navecita se había desarmado y él se sentía cansadito y un poco triste, solito en la oscuridad.
+            </div>
+        </div>
+
+        <!-- PÁGINA 9 -->
+        <div class="page" id="p9">
+            <div class="art-panel">
+                <div class="big-star" style="top: 35%; left: calc(50% - 22px); transform: scale(1.6);"></div>
+                <div class="astrum" style="bottom: 25px; opacity: 0.7;">
+                    <div class="astrum-head"><div class="astrum-eye left" style="background:#4de6ff;"></div><div class="astrum-eye right" style="background:#4de6ff;"></div></div>
+                    <div class="astrum-body"></div>
+                </div>
+            </div>
+            <div class="narration-box">
+                <span class="page-number">9 / 10</span>
+                Pero al levantar la mirada, vio que el suelo brillaba. ¡No había caído en cualquier lugar! Estaba justo encima de su querida Estrella Dorada, que lo envolvía con su luz.
+            </div>
+        </div>
+
+        <!-- PÁGINA 10 -->
+        <div class="page" id="p10">
+            <div class="art-panel" style="background: radial-gradient(circle, #4a360d 0%, #0d0914 100%);">
+                <div class="big-star" style="top: 20%; left: 20%; transform: scale(0.6);"></div>
+                <div class="big-star" style="top: 30%; right: 20%; transform: scale(0.5);"></div>
+                <div class="astrum" style="bottom: 50px; transform: scale(1.35);">
+                    <div class="astrum-head"><div class="astrum-eye left" style="background:#4de6ff;"></div><div class="astrum-eye right" style="background:#4de6ff;"></div></div>
+                    <div class="astrum-body"><div class="astrum-heart" style="animation: pulse 0.8s infinite alternate;"></div></div>
+                </div>
+            </div>
+            <div class="narration-box">
+                <span class="page-number">10 / 10</span>
+                El calor de la estrella le devolvió toda su alegría. Astrum comprendió que los tropiezos no importan cuando persigues tus sueños. ¡Al fin estaba en casa! <strong>Fin.</strong>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Botones de control -->
+    <div class="controls">
+        <button id="prevBtn" disabled>Atrás</button>
+        <button id="nextBtn">Siguiente</button>
+    </div>
+
+    <script>
+        // Lógica para pasar las páginas
+        let currentPage = 1;
+        const totalPages = 10;
+
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+
+        function updatePages() {
+            for (let i = 1; i <= totalPages; i++) {
+                const page = document.getElementById(`p${i}`);
+                if (i === currentPage) {
+                    page.classList.add('active');
+                } else {
+                    page.classList.remove('active');
+                }
+            }
+            prevBtn.disabled = (currentPage === 1);
+            nextBtn.disabled = (currentPage === totalPages);
+        }
+
+            prevBtn.addEventListener('click', () => {
+                if (currentPage > 1) {
+                    currentPage--;
+                    updatePages();
+                }
+            });
+
+            nextBtn.addEventListener('click', () => {
+                if (currentPage < totalPages) {
+                    currentPage++;
+                    updatePages();
+                }
+            });
+    </script>
+</body>
+</html>
